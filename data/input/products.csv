@@ -1,0 +1,7 @@
+source_id,handle,title,description_html,vendor,product_type,tags,status
+P-1001,classic-t-shirt,Classic T-Shirt,<p>Soft cotton tee.</p>,Demo Brand,T-Shirt,summer|cotton,ACTIVE
+P-1002,running-shoes,Running Shoes,<p>Lightweight running shoes.</p>,Demo Brand,Footwear,sport|running,ACTIVE
+P-1003,canvas-tote-bag,Canvas Tote Bag,<p>Durable everyday tote.</p>,Demo Brand,Bags,accessory,ACTIVE
+P-1004,broken-no-title,,<p>Missing title row.</p>,Demo Brand,T-Shirt,broken,ACTIVE
+P-1005,bad-price-mug,Bad Price Mug,<p>Variant has invalid price.</p>,Demo Brand,Mug,kitchen,ACTIVE
+P-1006,classic-t-shirt,Duplicate Handle Shirt,<p>Same handle as P-1001 on purpose.</p>,Demo Brand,T-Shirt,broken,ACTIVE

@@ -1,0 +1,14 @@
+source_id,source_variant_id,sku,price,compare_at_price,inventory_quantity,option1_name,option1_value,option2_name,option2_value
+P-1001,V-1001-S-BLK,TS-BLK-S,19.99,29.99,20,Size,S,Color,Black
+P-1001,V-1001-M-BLK,TS-BLK-M,19.99,29.99,15,Size,M,Color,Black
+P-1001,V-1001-L-BLK,TS-BLK-L,19.99,29.99,10,Size,L,Color,Black
+P-1001,V-1001-S-WHT,TS-WHT-S,19.99,29.99,12,Size,S,Color,White
+P-1001,V-1001-M-WHT,TS-WHT-M,19.99,29.99,18,Size,M,Color,White
+P-1001,V-1001-L-WHT,TS-WHT-L,19.99,29.99,8,Size,L,Color,White
+P-1002,V-1002-42,SHOES-42,89.00,,30,Size,42,,
+P-1002,V-1002-43,SHOES-43,89.00,,25,Size,43,,
+P-1003,V-1003-DEFAULT,TOTE-001,14.50,,40,,,,
+P-1004,V-1004-DEFAULT,BROKEN-001,9.99,,5,,,,
+P-1005,V-1005-NOSKU,,12.00,,5,,,,
+P-1005,V-1005-BADPRICE,MUG-002,not-a-number,,5,,,,
+P-1006,V-1006-DEFAULT,DUP-001,15.00,,5,,,,

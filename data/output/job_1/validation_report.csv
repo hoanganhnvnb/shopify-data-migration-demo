@@ -1,0 +1,7 @@
+source_id,handle,status,checksum,error_message,updated_at
+P-1001,classic-t-shirt,VALIDATED,cf8dce712ea9e3b6c6a9ce2aa70a6a894c3925fe2552ce7945af890fa2fff10f,,2026-05-20T06:08:04.443979+00:00
+P-1002,running-shoes,VALIDATED,ecefebc692a3d91693a4149c391d2ade14772d7b7762e93b18c31d300e0802c4,,2026-05-20T06:08:04.447605+00:00
+P-1003,canvas-tote-bag,VALIDATED,bc61d53ae465a8664eda7c1c721135053d1879be96d3089413f299965b560a0c,,2026-05-20T06:08:04.451568+00:00
+P-1004,broken-no-title,FAILED,58a525618e6c77b4074f82511bdb1c517a447cae8b03f9636166010075155a28,[MISSING_TITLE] title: title is required,2026-05-20T06:08:04.455651+00:00
+P-1005,bad-price-mug,FAILED,d9b9f7dbc5e4f9b36dbb3f354cff217cc8601f3e2048ea0e5f80be7086f9b7e3,[MISSING_SKU] variants.sku: variant 'V-1005-NOSKU' has no SKU; [INVALID_PRICE] variants.price: variant 'V-1005-BADPRICE' has non-numeric price 'not-a-number'; [INVALID_IMAGE_URL] images.src: image src 'not-a-valid-url' is not a valid http(s) URL,2026-05-20T06:08:04.460430+00:00
+P-1006,classic-t-shirt,FAILED,7fc9abc6d45521c02e27482673f4baf6bd66d1ffb21eff92172f872e166d0e54,[DUPLICATE_HANDLE] handle: handle 'classic-t-shirt' already seen in this job,2026-05-20T06:08:04.464345+00:00

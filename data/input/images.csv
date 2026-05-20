@@ -1,0 +1,8 @@
+source_id,src,alt,position
+P-1001,https://cdn.example.com/products/classic-t-shirt-1.jpg,Classic T-Shirt front,1
+P-1001,https://cdn.example.com/products/classic-t-shirt-2.jpg,Classic T-Shirt back,2
+P-1001,https://cdn.example.com/products/classic-t-shirt-3.jpg,Classic T-Shirt detail,3
+P-1002,https://cdn.example.com/products/running-shoes-1.jpg,Running Shoes,1
+P-1003,https://cdn.example.com/products/canvas-tote-1.jpg,Canvas Tote Bag,1
+P-1005,not-a-valid-url,Bad URL test,1
+P-1006,https://cdn.example.com/products/dup-1.jpg,Duplicate handle product,1

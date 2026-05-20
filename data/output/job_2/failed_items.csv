@@ -1,0 +1,4 @@
+source_id,handle,error_message,updated_at
+P-1004,broken-no-title,[MISSING_TITLE] title: title is required,2026-05-20T06:13:28.770261+00:00
+P-1005,bad-price-mug,[MISSING_SKU] variants.sku: variant 'V-1005-NOSKU' has no SKU; [INVALID_PRICE] variants.price: variant 'V-1005-BADPRICE' has non-numeric price 'not-a-number'; [INVALID_IMAGE_URL] images.src: image src 'not-a-valid-url' is not a valid http(s) URL,2026-05-20T06:13:28.773232+00:00
+P-1006,classic-t-shirt,[DUPLICATE_HANDLE] handle: handle 'classic-t-shirt' already seen in this job,2026-05-20T06:13:28.776190+00:00
