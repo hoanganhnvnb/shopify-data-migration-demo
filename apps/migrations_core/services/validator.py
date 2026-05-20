@@ -118,6 +118,9 @@ class ProductValidator:
                 self.seen_skus.add(variant.sku)
 
             errors += self._check_price(variant.source_variant_id, variant.price)
+            errors += self._check_sale_price(
+                variant.source_variant_id, variant.price, variant.compare_at_price
+            )
 
             # Variant must declare a value for every product-level option.
             for option_name in option_names:
@@ -157,6 +160,31 @@ class ProductValidator:
                     "INVALID_PRICE",
                     "variants.price",
                     f"variant {variant_id!r} has negative price",
+                )
+            ]
+        return []
+
+    def _check_sale_price(
+        self, variant_id: str, price: str, compare_at_price: str | None
+    ) -> list[ValidationError]:
+        # ``compare_at_price`` is Shopify's strike-through "was" price; it must
+        # be strictly greater than the current ``price`` when present.
+        if compare_at_price in (None, ""):
+            return []
+        try:
+            cap = Decimal(compare_at_price)
+            current = Decimal(price)
+        except InvalidOperation:
+            # The price rule already reports non-numeric ``price``; no need to
+            # duplicate the noise here.
+            return []
+        if cap <= current:
+            return [
+                ValidationError(
+                    "INVALID_SALE_PRICE",
+                    "variants.sale_price",
+                    f"variant {variant_id!r}: sale_price ({current}) must be lower than "
+                    f"regular price ({cap})",
                 )
             ]
         return []

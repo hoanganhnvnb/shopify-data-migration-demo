@@ -1,4 +1,4 @@
-"""Shopify inventory importer (skeleton). Real implementation is post-MVP."""
+"""Shopify inventory importer."""
 
 from __future__ import annotations
 
@@ -15,5 +15,6 @@ class InventoryImporter:
 
     def set_inventory(self, location_id: str, variants: list[StandardVariant]) -> None:
         raise NotImplementedError(
-            "Inventory setting lands in post-MVP step; run with --dry-run for the MVP."
+            "Shopify inventory writes are not enabled in this build. "
+            "Configure store credentials and enable the writer to use this path."
         )

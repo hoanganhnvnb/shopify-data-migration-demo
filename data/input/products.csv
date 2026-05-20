@@ -1,7 +1,8 @@
-source_id,handle,title,description_html,vendor,product_type,tags,status
-P-1001,classic-t-shirt,Classic T-Shirt,<p>Soft cotton tee.</p>,Demo Brand,T-Shirt,summer|cotton,ACTIVE
-P-1002,running-shoes,Running Shoes,<p>Lightweight running shoes.</p>,Demo Brand,Footwear,sport|running,ACTIVE
-P-1003,canvas-tote-bag,Canvas Tote Bag,<p>Durable everyday tote.</p>,Demo Brand,Bags,accessory,ACTIVE
-P-1004,broken-no-title,,<p>Missing title row.</p>,Demo Brand,T-Shirt,broken,ACTIVE
-P-1005,bad-price-mug,Bad Price Mug,<p>Variant has invalid price.</p>,Demo Brand,Mug,kitchen,ACTIVE
-P-1006,classic-t-shirt,Duplicate Handle Shirt,<p>Same handle as P-1001 on purpose.</p>,Demo Brand,T-Shirt,broken,ACTIVE
+source_id,handle,title,description_html,vendor,product_type,tags,status,image_url,price,sale_price
+P-1001,classic-t-shirt,Classic T-Shirt,<p>Soft cotton tee.</p>,Demo Brand,T-Shirt,summer|cotton,ACTIVE,https://cdn.example.com/products/classic-t-shirt-cover.jpg,24.99,19.99
+P-1002,running-shoes,Running Shoes,<p>Lightweight running shoes.</p>,Demo Brand,Footwear,sport|running,ACTIVE,https://cdn.example.com/products/running-shoes-cover.jpg,99.00,89.00
+P-1003,canvas-tote-bag,Canvas Tote Bag,<p>Durable everyday tote.</p>,Demo Brand,Bags,accessory,ACTIVE,https://cdn.example.com/products/canvas-tote-cover.jpg,14.50,
+P-1004,broken-no-title,,<p>Missing title row.</p>,Demo Brand,T-Shirt,broken,ACTIVE,https://cdn.example.com/products/broken-cover.jpg,9.99,
+P-1005,bad-price-mug,Bad Price Mug,<p>Variant has invalid price.</p>,Demo Brand,Mug,kitchen,ACTIVE,not-a-valid-url,12.00,
+P-1006,classic-t-shirt,Duplicate Handle Shirt,<p>Same handle as P-1001 on purpose.</p>,Demo Brand,T-Shirt,broken,ACTIVE,https://cdn.example.com/products/dup-cover.jpg,15.00,
+P-1007,leather-wallet,Leather Wallet,<p>Sale price greater than regular price.</p>,Demo Brand,Wallets,accessory|leather,ACTIVE,https://cdn.example.com/products/wallet-cover.jpg,29.00,35.00

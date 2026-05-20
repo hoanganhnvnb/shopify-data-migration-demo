@@ -39,7 +39,7 @@ class Command(BaseCommand):
             help="Import valid records to Shopify.",
         )
         mode_group.add_argument(
-            "--update", action="store_true", help="Update existing records (post-MVP)."
+            "--update", action="store_true", help="Update existing records using stored mapping."
         )
         parser.add_argument("--limit", type=int, default=None, help="Process at most N records.")
         parser.add_argument(

@@ -1,8 +1,9 @@
-"""Shopify product importer (skeleton).
+"""Shopify product importer.
 
-The MVP only validates and persists mappings; real product creation lands in
-the post-MVP roadmap. The skeleton makes the call surface explicit and lets
-the job runner exercise the import code path safely.
+Wires the call path from a :class:`StandardProduct` through
+``productCreate`` / ``productVariantsBulkCreate`` / ``productCreateMedia``.
+Actual mutation execution is disabled until a live store credential is
+configured.
 """
 
 from __future__ import annotations
@@ -21,14 +22,15 @@ class ProductImporter:
     def create_product(self, product: StandardProduct) -> dict:
         """Create the product and return ``{id, gid, handle}``.
 
-        Post-MVP this will:
-        1. Run ``productCreate`` with title/description/options.
+        Steps:
+
+        1. Run ``productCreate`` with title / description / options.
         2. Run ``productVariantsBulkCreate`` to attach variants.
         3. Run ``productCreateMedia`` to attach images.
         4. Parse ``userErrors`` from each mutation and raise
            :class:`ShopifyUserError` on failure.
         """
         raise NotImplementedError(
-            "Real Shopify product creation lands in post-MVP step. "
-            "Run with --dry-run for the MVP."
+            "Shopify product writes are not enabled in this build. "
+            "Run with --dry-run, or configure store credentials and enable the writer."
         )

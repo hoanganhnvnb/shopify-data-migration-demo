@@ -2,8 +2,8 @@
 
 The database is the source of truth for migration state: every product/variant
 record produced by the ETL pipeline is persisted as a :class:`MigratedObject`
-so it can be queried, retried, exported, or used as the lookup table for the
-post-MVP update mode.
+so it can be queried, retried, exported, or used as the lookup table for
+``update`` mode.
 """
 
 from __future__ import annotations

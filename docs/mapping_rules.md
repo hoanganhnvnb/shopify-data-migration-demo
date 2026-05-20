@@ -52,6 +52,9 @@ Every source adapter must produce this shape (defined as dataclasses in
 | `product_type` | `product_type` | |
 | `tags` | `tags` | Split on `\|` |
 | `status` | `status` | Upper-cased; default `ACTIVE` |
+| `image_url` | (cover image) | Used as cover; also used as the only image when `images.csv` has no rows for this product. Also used as the per-variant fallback when a variant row has no `image_url` |
+| `price` | (default regular price) | Fallback when a variant row leaves `price` empty |
+| `sale_price` | (default sale price) | Fallback when a variant row leaves `sale_price` empty |
 
 ### `variants.csv`
 
@@ -60,11 +63,29 @@ Every source adapter must produce this shape (defined as dataclasses in
 | `source_id` | (join key) | Links variant to product |
 | `source_variant_id` | `variant.source_variant_id` | |
 | `sku` | `variant.sku` | Required for valid records |
-| `price` | `variant.price` | Decimal string, e.g. `19.99` |
-| `compare_at_price` | `variant.compare_at_price` | Nullable |
+| `price` | `variant.price` / `variant.compare_at_price` | Regular price; see sale rules below |
+| `sale_price` | `variant.price` / `variant.compare_at_price` | Discounted price; see sale rules below |
 | `inventory_quantity` | `variant.inventory_quantity` | Coerced to int; non-numeric → 0 (validator may flag) |
 | `option1_name` / `option1_value` | `option_values[name] = value` | Same for option2 |
 | `option2_name` / `option2_value` | `option_values[name] = value` | |
+| `image_url` | `variant.image_url` | Variant-specific image (falls back to product `image_url`) |
+| `weight` | `variant.weight` | Kilograms, float |
+| `barcode` | `variant.barcode` | UPC / EAN |
+
+#### Sale price semantics (WooCommerce-style)
+
+`price` is the regular price; `sale_price` is the discounted price. When
+both are present and `sale_price < price`, the construct normalizes to:
+
+- `variant.price` ← `sale_price` (what the customer pays)
+- `variant.compare_at_price` ← `price` (Shopify's strike-through "was")
+
+When only `price` is present, the variant is not on sale and
+`compare_at_price` is `null`. When `sale_price >= price` the validator
+emits `INVALID_SALE_PRICE` (see below).
+
+If a variant row leaves either price column empty, the product row's
+`price` / `sale_price` are used as the fallback.
 
 The list of product-level `options` is reconstructed from the union of all
 variant `option*_name` columns, preserving declaration order and
@@ -79,12 +100,15 @@ de-duplicating values.
 | `alt` | `image.alt` | |
 | `position` | `image.position` | Images sorted ascending by position |
 
+If `images.csv` has no rows for a `source_id`, the adapter falls back to
+the product row's `image_url` and synthesizes a single image at position 1.
+
 ### `categories.csv`, `metafields.csv`
 
-Accepted as paths in `.env` for forward compatibility; not consumed in the
-MVP.
+Accepted as paths in `.env` for forward compatibility; not currently
+consumed by the CSV adapter.
 
-## Validation rules (9)
+## Validation rules
 
 | Code | Rule |
 | --- | --- |
@@ -97,12 +121,9 @@ MVP.
 | `MISSING_SKU` | Variant `sku` is empty |
 | `DUPLICATE_SKU` | Variant `sku` seen earlier in the same job |
 | `INVALID_PRICE` | Variant price is empty, non-numeric, or negative |
+| `INVALID_SALE_PRICE` | Variant `compare_at_price` (the "was" price) is not strictly greater than `price` |
 | `MISSING_OPTION_VALUE` | Variant missing a value for a product-level option |
 | `INVALID_IMAGE_URL` | Image `src` is not a valid http(s) URL |
-
-Note: the spec counts 9 categories of rules; the codes above break some of
-them into more specific sub-codes for clearer reporting (e.g. missing vs.
-duplicate SKU).
 
 ## Checksum
 
@@ -113,5 +134,5 @@ sha256( json.dumps(standard_product.to_dict(), sort_keys=True, separators=(",","
 ```
 
 The compact separators + sort_keys make output stable across Python
-versions. Update mode (post-MVP) will compare the recomputed checksum to
-`MigratedObject.checksum` and skip identical rows.
+versions. `update` mode compares the recomputed checksum to
+`MigratedObject.checksum` and skips identical rows.

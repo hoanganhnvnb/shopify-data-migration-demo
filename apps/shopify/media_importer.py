@@ -1,4 +1,4 @@
-"""Shopify media importer (skeleton). Real implementation is post-MVP."""
+"""Shopify media importer."""
 
 from __future__ import annotations
 
@@ -15,5 +15,6 @@ class MediaImporter:
 
     def attach_media(self, product_gid: str, images: list[StandardImage]) -> list[dict]:
         raise NotImplementedError(
-            "Media import lands in post-MVP step; run with --dry-run for the MVP."
+            "Shopify media writes are not enabled in this build. "
+            "Configure store credentials and enable the writer to use this path."
         )

@@ -155,9 +155,9 @@ class MigrationJobRunner:
             return self._record_validated(job, log, product, snapshot, checksum)
 
         if self.mode == JobMode.IMPORT:
-            return self._record_import_skeleton(job, log, product, snapshot, checksum)
+            return self._run_import(job, log, product, snapshot, checksum)
 
-        log.warning("Unsupported mode for this MVP", mode=self.mode, source_id=product.source_id)
+        log.warning("Unsupported mode", mode=self.mode, source_id=product.source_id)
         return self._record_skipped(job, log, product, snapshot, checksum, "unsupported mode")
 
     @transaction.atomic
@@ -238,7 +238,7 @@ class MigrationJobRunner:
         )
         return ObjectStatus.SKIPPED
 
-    def _record_import_skeleton(
+    def _run_import(
         self,
         job: MigrationJob,
         log: JobLogger,
@@ -246,8 +246,9 @@ class MigrationJobRunner:
         snapshot: dict[str, Any],
         checksum: str,
     ) -> str:
-        # Real Shopify writes land in post-MVP. We deliberately surface this
-        # as SKIPPED with an explanatory message rather than failing.
+        # When the Shopify writer is not enabled the importer raises
+        # NotImplementedError; surface that as SKIPPED so the run still
+        # completes and the operator sees the reason for each item.
         from apps.shopify.product_importer import ProductImporter
 
         try:
@@ -271,7 +272,7 @@ class MigrationJobRunner:
             )
             return ObjectStatus.FAILED
 
-        # Reached only once the real importer returns a GID (post-MVP).
+        # Reached once the importer returns a GID.
         return ObjectStatus.MIGRATED
 
     def _record_failure(

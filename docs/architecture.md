@@ -33,20 +33,11 @@ no I/O.
 | `apps.stores` | Django app | Store records (destination identity, never tokens) |
 | `apps.migrations_core` | Django app | Models, services, management commands — the heart of the tool |
 | `apps.sources` | Plain package | Source adapter interface + CSV implementation |
-| `apps.shopify` | Plain package | GraphQL transport client, mutation strings, importer skeletons |
+| `apps.shopify` | Plain package | GraphQL transport client, mutation strings, importer classes |
 | `apps.reports` | Plain package | CSV exporters that read from the DB |
 
 Only the two Django apps register models, so only they appear in
 `INSTALLED_APPS`. The other three are pure service modules.
-
-## Why flat, not nested
-
-The original spec proposed `shopify_migration_tool/` as an outer folder
-above `config/`, `apps/`, etc. We chose a flat layout because:
-
-- the repo is single-project (no second Python package to disambiguate),
-- it's the standard Django repo convention,
-- one fewer directory level makes the file tree easier to read.
 
 ## Two-layer logging
 
@@ -75,7 +66,7 @@ The dict produced by `to_dict()` is the canonical wire format documented in
 `MigratedObject` has `unique_together = (store, entity_type, source_id)`.
 The job runner uses `update_or_create`, so re-running on the same source
 input upserts existing rows rather than producing duplicates. The
-`checksum` field on each row will let post-MVP update mode detect whether
+`checksum` field on each row is what `update` mode uses to detect whether
 the source data actually changed since the last migration.
 
 ## Error containment

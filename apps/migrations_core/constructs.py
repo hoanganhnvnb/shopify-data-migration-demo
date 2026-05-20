@@ -24,10 +24,15 @@ class StandardOption:
 class StandardVariant:
     source_variant_id: str
     sku: str = ""
+    # ``price`` is what the customer pays. ``compare_at_price`` is the
+    # strike-through "was" price (set only when the variant is on sale).
     price: str = "0.00"
     compare_at_price: str | None = None
     inventory_quantity: int = 0
     option_values: dict[str, str] = field(default_factory=dict)
+    image_url: str = ""
+    weight: float | None = None
+    barcode: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -37,6 +42,9 @@ class StandardVariant:
             "compare_at_price": self.compare_at_price,
             "inventory_quantity": self.inventory_quantity,
             "option_values": dict(self.option_values),
+            "image_url": self.image_url,
+            "weight": self.weight,
+            "barcode": self.barcode,
         }
 
 

@@ -2,13 +2,23 @@
 
 Reads three CSV files (products, variants, images), joins them by
 ``source_id``, and yields :class:`StandardProduct` instances. Categories and
-metafields are accepted as paths for forward compatibility but not consumed
-in the MVP.
+metafields are accepted as paths for forward compatibility but not
+currently consumed.
+
+Pricing convention (WooCommerce-style):
+
+* ``price`` is the regular price.
+* ``sale_price`` is the discounted price (optional).
+* When ``sale_price`` is set, the customer pays ``sale_price`` and
+  ``price`` becomes Shopify's ``compareAtPrice`` (strike-through).
+* Product-level ``price`` / ``sale_price`` / ``image_url`` act as fallbacks
+  when the variant row leaves the corresponding cell empty.
 """
 
 from __future__ import annotations
 
 import csv
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Iterable, Iterator
 
@@ -40,6 +50,16 @@ def _to_int(raw: str, default: int = 0) -> int:
         return default
 
 
+def _to_float_or_none(raw: str) -> float | None:
+    raw = (raw or "").strip()
+    if not raw:
+        return None
+    try:
+        return float(raw)
+    except ValueError:
+        return None
+
+
 def _load_csv(path: Path) -> list[dict[str, str]]:
     if not path.exists():
         raise SourceConfigError(f"CSV file not found: {path}")
@@ -66,7 +86,40 @@ def _build_options(rows: Iterable[dict[str, str]]) -> list[StandardOption]:
     return [StandardOption(name=name, values=values) for name, values in by_name.items()]
 
 
-def _build_variants(rows: Iterable[dict[str, str]]) -> list[StandardVariant]:
+def _resolve_prices(
+    raw_price: str, raw_sale: str, default_price: str, default_sale: str
+) -> tuple[str, str | None]:
+    """Apply WooCommerce-style sale semantics with product-level fallback.
+
+    Returns ``(shopify_price, shopify_compare_at_price)`` where ``shopify_price``
+    is what the customer pays and ``compare_at_price`` is the strike-through
+    "was" price (``None`` when the item is not on sale).
+    """
+    regular = (raw_price or "").strip() or (default_price or "").strip()
+    sale = (raw_sale or "").strip() or (default_sale or "").strip()
+
+    if not sale:
+        return regular, None
+
+    # Only collapse to a sale layout when both numbers parse and sale < regular.
+    try:
+        if regular and Decimal(sale) < Decimal(regular):
+            return sale, regular
+    except InvalidOperation:
+        pass
+
+    # Invalid pairing (e.g. sale >= regular, or non-numeric): keep raw values
+    # so the validator can flag them with a clear message.
+    return sale or regular, regular if sale and regular and sale != regular else None
+
+
+def _build_variants(
+    rows: Iterable[dict[str, str]],
+    *,
+    default_price: str,
+    default_sale: str,
+    default_image: str,
+) -> list[StandardVariant]:
     variants: list[StandardVariant] = []
     for row in rows:
         option_values: dict[str, str] = {}
@@ -75,21 +128,32 @@ def _build_variants(rows: Iterable[dict[str, str]]) -> list[StandardVariant]:
             value = (row.get(f"option{idx}_value") or "").strip()
             if name and value:
                 option_values[name] = value
-        compare = (row.get("compare_at_price") or "").strip() or None
+
+        price, compare_at = _resolve_prices(
+            row.get("price", ""),
+            row.get("sale_price", ""),
+            default_price,
+            default_sale,
+        )
+        image_url = (row.get("image_url") or "").strip() or default_image
+
         variants.append(
             StandardVariant(
                 source_variant_id=(row.get("source_variant_id") or "").strip(),
                 sku=(row.get("sku") or "").strip(),
-                price=(row.get("price") or "").strip(),
-                compare_at_price=compare,
+                price=price,
+                compare_at_price=compare_at,
                 inventory_quantity=_to_int(row.get("inventory_quantity", "")),
                 option_values=option_values,
+                image_url=image_url,
+                weight=_to_float_or_none(row.get("weight", "")),
+                barcode=(row.get("barcode") or "").strip(),
             )
         )
     return variants
 
 
-def _build_images(rows: Iterable[dict[str, str]]) -> list[StandardImage]:
+def _build_images(rows: Iterable[dict[str, str]], fallback_cover: str) -> list[StandardImage]:
     images: list[StandardImage] = []
     for row in rows:
         images.append(
@@ -99,6 +163,8 @@ def _build_images(rows: Iterable[dict[str, str]]) -> list[StandardImage]:
                 position=_to_int(row.get("position", ""), default=1),
             )
         )
+    if not images and fallback_cover:
+        images.append(StandardImage(src=fallback_cover, alt="", position=1))
     images.sort(key=lambda img: img.position)
     return images
 
@@ -139,6 +205,8 @@ class CsvSourceAdapter(BaseSourceAdapter):
             source_id = (row.get("source_id") or "").strip()
             related_variants = variants_by_source.get(source_id, [])
             related_images = images_by_source.get(source_id, [])
+            cover_image = (row.get("image_url") or "").strip()
+
             yield StandardProduct(
                 source_id=source_id,
                 handle=(row.get("handle") or "").strip(),
@@ -149,7 +217,12 @@ class CsvSourceAdapter(BaseSourceAdapter):
                 tags=_split_tags(row.get("tags", "")),
                 status=(row.get("status") or "ACTIVE").strip().upper() or "ACTIVE",
                 options=_build_options(related_variants),
-                variants=_build_variants(related_variants),
-                images=_build_images(related_images),
+                variants=_build_variants(
+                    related_variants,
+                    default_price=row.get("price", ""),
+                    default_sale=row.get("sale_price", ""),
+                    default_image=cover_image,
+                ),
+                images=_build_images(related_images, fallback_cover=cover_image),
                 metafields=[],
             )
